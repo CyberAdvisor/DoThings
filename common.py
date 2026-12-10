@@ -6,9 +6,11 @@ the read-only calendar script (today's events from macOS Calendar), the local
 task-order file, the user's settings and saved-search files and the auth
 token.
 
-Version: 2.0.2
+Version: 2.1.0
 
 Change log:
+- v2.1.0 (2026-12-10): GOATCOUNTER_JS_PATH, the local copy of GoatCounter's
+  count.js.
 - v2.0.2 (2026-11-10): Synchronized module version metadata.
 - v2.0.1 (2026-11-10): Synchronized module version metadata.
 - v2.0.0 (2026-11-10): read_sidebar reads Things' open projects and its areas in
@@ -88,6 +90,7 @@ VERSION_PATH = os.path.join(BASE_DIR, "VERSION")
 ERRORS_LOG_PATH = os.path.join(BASE_DIR, "errors.log")
 LOG_MAX_BYTES = 1024 * 1024  # errors.log size cap (one older copy is kept).
 INDEX_HTML_PATH = os.path.join(BASE_DIR, "index.html")
+GOATCOUNTER_JS_PATH = os.path.join(BASE_DIR, "goatcounter.js")
 ORDER_PATH = os.path.join(BASE_DIR, "task_order.json")
 TOKEN_PATH = os.path.join(BASE_DIR, "auth_token.txt")
 PULLS_PATH = os.path.join(BASE_DIR, "sequence_pulls.json")

@@ -10,9 +10,11 @@ auth token on first run.
 
 If the server is already running, starting it again just opens the page.
 
-Version: 2.0.2
+Version: 2.1.0
 
 Change log:
+- v2.1.0 (2026-12-10): GET serves the page's own files from STATIC_FILES: the
+  page and its local GoatCounter script (/goatcounter.js).
 - v2.0.2 (2026-11-10): Synchronized module version metadata.
 - v2.0.1 (2026-11-10): Synchronized module version metadata.
 - v2.0.0 (2026-11-10): Today's view (priority, project or all) and tag filter in
@@ -76,6 +78,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from common import (
+    GOATCOUNTER_JS_PATH,
     INDEX_HTML_PATH,
     PROJECT_VERSION,
     Pull,
@@ -182,6 +185,11 @@ from view_check import (
 )
 
 PAGE_URL = f"http://{SERVER_HOST}:{SERVER_PORT}/"
+# The page's own files: GET path -> (file, Content-Type). Nothing else on disk is served.
+STATIC_FILES = {
+    "/": (INDEX_HTML_PATH, "text/html; charset=utf-8"),
+    "/goatcounter.js": (GOATCOUNTER_JS_PATH, "text/javascript; charset=utf-8"),
+}
 # Requests must name this server in the Host header (blocks DNS-rebinding attacks).
 ALLOWED_HOSTS = {f"{SERVER_HOST}:{SERVER_PORT}", f"localhost:{SERVER_PORT}"}
 # Every POST must carry this header. Other websites open in the browser cannot
@@ -1151,12 +1159,12 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self) -> None:  # noqa: N802 (name required by http.server)
-        """Serve the page, the status, a task list, the settings, or one task for editing."""
+        """Serve the page and its script, the status, a task list, the settings, or one task for editing."""
         if not self._host_allowed():
             return
         path, _, query = self.path.partition("?")
-        if path == "/":
-            self._send_page()
+        if path in STATIC_FILES:
+            self._send_file(*STATIC_FILES[path])
         elif path == "/api/status":
             self._send_json(200, {"version": PROJECT_VERSION, "token_set": load_token() is not None})
         elif path == "/api/list":
@@ -1225,11 +1233,11 @@ class Handler(BaseHTTPRequestHandler):
             status, payload = 500, {"error": "Could not read Things. See errors.log."}
         self._send_json(status, payload)
 
-    def _send_page(self) -> None:
-        """Send index.html."""
-        with open(INDEX_HTML_PATH, "rb") as handle:
+    def _send_file(self, file_path: str, content_type: str) -> None:
+        """Send one of the page's own files (STATIC_FILES)."""
+        with open(file_path, "rb") as handle:
             body = handle.read()
-        self._send(200, "text/html; charset=utf-8", body)
+        self._send(200, content_type, body)
 
     def _send_json(self, status: int, payload: Dict[str, Any]) -> None:
         """Send a JSON response."""

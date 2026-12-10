@@ -1,8 +1,9 @@
 """Tests for the saved-search logic in search_check.py.
 
-Version: 2.0.2
+Version: 2.1.0
 
 Change log:
+- v2.1.0 (2026-12-10): Synchronized module version metadata.
 - v2.0.2 (2026-11-10): Synchronized module version metadata.
 - v2.0.1 (2026-11-10): Synchronized module version metadata.
 - v2.0.0 (2026-11-10): Synchronized module version metadata.

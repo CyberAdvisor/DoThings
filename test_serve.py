@@ -3,9 +3,11 @@
 Uses a mock Things database (schema from test_common.py). Things itself and
 the auth token are replaced with mocks, so nothing is sent to Things.
 
-Version: 2.0.2
+Version: 2.1.0
 
 Change log:
+- v2.1.0 (2026-12-10): StaticFileTests: the page loads the local GoatCounter
+  script, which is served as JavaScript, and no other file is served.
 - v2.0.2 (2026-11-10): Synchronized module version metadata.
 - v2.0.1 (2026-11-10): Project view groups have no gray note.
 - v2.0.0 (2026-11-10): Tests for Today's views, the tag filter and /api/drop
@@ -52,6 +54,7 @@ import unittest
 from datetime import date, datetime, timedelta
 from datetime import time as dt_time
 from http.server import BaseHTTPRequestHandler
+from typing import Tuple
 from unittest import mock
 
 import serve
@@ -1416,6 +1419,41 @@ class DisconnectTests(unittest.TestCase):
         with mock.patch.object(BaseHTTPRequestHandler, "handle", side_effect=ValueError()):
             with self.assertRaises(ValueError):
                 handler.handle()
+
+
+class StaticFileTests(unittest.TestCase):
+    """GET serves the page and its GoatCounter script, and no other file."""
+
+    def get(self, path: str) -> Tuple[bytes, bytes]:
+        """Run a GET for path; return the response's head and body."""
+        handler = serve.Handler.__new__(serve.Handler)
+        handler.wfile = io.BytesIO()
+        handler.request_version = "HTTP/1.1"
+        handler.command, handler.path = "GET", path
+        handler.requestline = f"GET {path} HTTP/1.1"
+        handler.headers = {"Host": f"{serve.SERVER_HOST}:{serve.SERVER_PORT}"}
+        handler.do_GET()
+        head, _, body = handler.wfile.getvalue().partition(b"\r\n\r\n")
+        return head, body
+
+    def test_page_loads_local_goatcounter(self) -> None:
+        head, body = self.get("/")
+        self.assertIn(b" 200 ", head)
+        self.assertIn(b'data-goatcounter="https://dothings.goatcounter.com/count"', body)
+        self.assertIn(b'"allow_local": true', body)
+        self.assertIn(b'src="/goatcounter.js"', body)
+        self.assertNotIn(b"gc.zgo.at/count.js\"", body)
+
+    def test_goatcounter_script_served_as_javascript(self) -> None:
+        head, body = self.get("/goatcounter.js")
+        self.assertIn(b" 200 ", head)
+        self.assertIn(b"Content-Type: text/javascript", head)
+        self.assertIn(b"window.goatcounter.count = function", body)
+
+    def test_other_files_not_served(self) -> None:
+        for path in ("/common.py", "/auth_token.txt", "/settings.json", "/index.html"):
+            head, _ = self.get(path)
+            self.assertIn(b" 404 ", head, path)
 
 
 if __name__ == "__main__":

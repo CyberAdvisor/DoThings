@@ -192,10 +192,10 @@ If you want Do Things to work differently, work from a clone instead of a downlo
 3. Keep this one folder as your only copy. It is where you edit, test, commit and run.
 4. Workflow:
    1. Edit.
-   2. Test with the verification commands in `AGENTS.md`.
+   2. Test: `python3 -m unittest discover -p 'test_*.py'` (all tests must pass).
    3. Commit.
    4. Push.
-5. Read `AGENTS.md` before changing anything. It lists the safety rules (for example, Do Things never writes to the Things database directly) and the project conventions.
+5. Read **Safety notes** below before changing anything (for example, Do Things never writes to the Things database directly).
 6. **Releases:** bump `VERSION` and push to `main`.
    - The `Release` GitHub Action then tags that commit `vX.Y.Z` and publishes a GitHub release, using the commit message as the notes.
    - Don't create tags by hand, or the action skips that version.
@@ -234,8 +234,6 @@ Running the shortcut while Do Things is already running just opens the page agai
 |---|---|
 | `README.md` | This guide |
 | `CHANGELOG.md` | What changed in each version, newest first |
-| `AGENTS.md` | Rules and checks for contributors and AI agents |
-| `CLAUDE_CONTEXT.md` | Primer for a fresh Claude conversation: data model, architecture, gotchas |
 | `LICENSE` | MIT license |
 | `VERSION` | Project version |
 | `.gitignore` | Keeps logs, the order file and the token out of git |
@@ -250,6 +248,7 @@ Running the shortcut while Do Things is already running just opens the page agai
 | `calendar_check.py` | Calendar event rules: checking what Calendar returned, which events show, their order, time labels and ended/now states (pure logic) |
 | `debug_calendar.py` | Read-only check that today's calendar events can be read |
 | `index.html` | The page: sidebar, task lists, drag-and-drop, editor, settings and token setup |
+| `goatcounter.js` | Local copy of GoatCounter's counting script (ISC license), which counts page loads (see Safety notes) |
 | `screenshots/today.png`, `screenshots/today-project.png` | The Today screenshots shown in this guide, by priority and by project (sample data) |
 | `test_priority_check.py` | Tests for the rules |
 | `test_search_check.py` | Tests for the saved searches |
@@ -277,6 +276,7 @@ Running the shortcut while Do Things is already running just opens the page agai
 - Do Things never changes projects, only tasks. A project with two of the tags listed in Settings keeps both; the higher priority is used.
 - The server listens only on your Mac (`127.0.0.1`). It accepts only requests addressed to itself, and only accepts changes carrying a header that other websites can't add.
 - The auth token is never written to logs.
+- Each time the page loads, it sends one anonymous count to GoatCounter (`dothings.goatcounter.com`), so the author can see how many people use Do Things. The count carries only the page as "/", the title "Do Things", your screen width and what any website request carries (your IP address and browser); never your tasks, lists, searches or settings. The script is a local copy (`goatcounter.js`), not loaded from GoatCounter. To stop counting in your browser, open `http://127.0.0.1:8765/#toggle-goatcounter` once (opening it again turns counting back on).
 
 ## Limitations
 - Things' database layout isn't published and could change with a Things update. `debug_things.py` reports missing columns.
@@ -308,8 +308,9 @@ Open an issue at <https://github.com/CyberAdvisor/DoThings/issues/new>. Include:
 
 ## Customizing this with Claude
 1. Clone the repository (section 6).
-2. Start a new conversation with Claude, paste in `CLAUDE_CONTEXT.md` and `AGENTS.md`, and describe the change you want.
+2. Start a new conversation with Claude in the clone's folder and describe the change you want.
 3. Ask Claude to:
    - confirm the design and file list before writing code;
-   - run the verification commands in `AGENTS.md`;
+   - keep every rule in **Safety notes**;
+   - run all the tests (`python3 -m unittest discover -p 'test_*.py'`);
    - follow the release steps: version bump, change logs (each file and `CHANGELOG.md`), then commit and push. The Release action creates the tag and release.

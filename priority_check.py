@@ -9,9 +9,10 @@ display. It also decides which priority a sequential project's tasks get
 starts next, and validates the user's settings (priority names, options,
 sequential-project tags and calendar events).
 
-Version: 2.0.2
+Version: 2.1.0
 
 Change log:
+- v2.1.0 (2026-12-10): Synchronized module version metadata.
 - v2.0.2 (2026-11-10): Synchronized module version metadata.
 - v2.0.1 (2026-11-10): Synchronized module version metadata.
 - v2.0.0 (2026-11-10): Saved orders for Today's views: ALL_ORDER_KEY and
