@@ -143,8 +143,9 @@ class ReadmeTests(unittest.TestCase):
         root = Path(__file__).resolve().parent
         version = (root / "VERSION").read_text(encoding="utf-8").strip()
         lines = (root / "README.md").read_text(encoding="utf-8").splitlines()
-        self.assertEqual(next((line for line in lines[1:] if line.strip()), None),
-                         f"**Current version {version}**")
+        intro = [line for line in lines[1:] if line.strip()]
+        self.assertEqual(intro[:2], [f"**Current version {version}**", "[View changelog](CHANGELOG.md)"])
+        self.assertTrue((root / "CHANGELOG.md").is_file())
 
 
 class LoggerTests(unittest.TestCase):

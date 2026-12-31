@@ -2,9 +2,9 @@
 
 **Current version 2.1.0**
 
-**An adjunct to [Things 3](https://culturedcode.com/things/), not a replacement.** Things stays where you capture, plan and organize everything, and where your tasks live and sync. Do Things is a focused view in your browser for the other half of the job: working through today. It holds no tasks of its own; it reads your Things data and makes every change through Things itself, so Things on your Mac, iPhone and iPad shows the same tasks, tags and dates.
+[View changelog](CHANGELOG.md)
 
-See [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
+**An adjunct to [Things 3](https://culturedcode.com/things/), not a replacement.** Things stays where you capture, plan and organize everything, and where your tasks live and sync. Do Things is a focused view in your browser for the other half of the job: working through today. It holds no tasks of its own; it reads your Things data and makes every change through Things itself, so Things on your Mac, iPhone and iPad shows the same tasks, tags and dates.
 
 ## Why this exists
 Things 3 is good at capturing and organizing everything you might do. Its Today list, though, is one flat list: everything looks equally urgent, and the housekeeping of deciding what comes first, keeping deadlines straight and remembering the next step of each project is left to you.
