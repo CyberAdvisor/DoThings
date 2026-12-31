@@ -50,6 +50,7 @@ import unittest
 import urllib.parse
 from datetime import date, datetime, timedelta
 from datetime import time as dt_time
+from pathlib import Path
 from typing import Iterator
 from unittest import mock
 from zoneinfo import ZoneInfo
@@ -135,6 +136,15 @@ CREATE TABLE TMTag (uuid TEXT PRIMARY KEY, title TEXT);
 CREATE TABLE TMTaskTag (tasks TEXT, tags TEXT);
 CREATE TABLE TMChecklistItem (uuid TEXT PRIMARY KEY, title TEXT, status INTEGER, task TEXT, "index" INTEGER);
 """
+
+
+class ReadmeTests(unittest.TestCase):
+    def test_version_below_title(self):
+        root = Path(__file__).resolve().parent
+        version = (root / "VERSION").read_text(encoding="utf-8").strip()
+        lines = (root / "README.md").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(next((line for line in lines[1:] if line.strip()), None),
+                         f"**Current version {version}**")
 
 
 class LoggerTests(unittest.TestCase):
